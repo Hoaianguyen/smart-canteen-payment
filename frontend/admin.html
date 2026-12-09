@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Canteen Thông Minh</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/dist/face-api.js"></script>
+  <script defer src="/js/utils.js"></script>
+  <script defer src="/js/face-enroll.js"></script>
+  <script defer src="/js/admin.js"></script>
+</head>
+<body>
+
+  <!-- Login -->
+  <div id="login-page" class="login-page">
+    <div class="login-card">
+      <h2>🔐 Đăng nhập Admin</h2>
+      <form onsubmit="adminLogin(event)">
+        <div class="form-group">
+          <label>Tên đăng nhập</label>
+          <input id="login-user" required>
+        </div>
+        <div class="form-group">
+          <label>Mật khẩu</label>
+          <input id="login-pass" type="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px">Đăng nhập</button>
+      </form>
+      <p style="text-align:center;margin-top:16px">
+        <a href="/" style="color:#64748b;font-size:0.85rem">← Về trang Kiosk</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div id="admin-panel" class="admin-layout hidden">
+    <aside class="sidebar">
+      <div class="logo">
+        <h2>🍽️ Canteen</h2>
+        <p>Quản trị hệ thống</p>
+      </div>
+      <button class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">📊 Tổng quan</button>
+      <button class="nav-item" data-page="students" onclick="navigate('students')">👨‍🎓 Học sinh</button>
+      <button class="nav-item" data-page="products" onclick="navigate('products')">📦 Sản phẩm</button>
+      <button class="nav-item" data-page="transactions" onclick="navigate('transactions')">🧾 Lịch sử mua</button>
+      <button class="nav-item" data-page="topups" onclick="navigate('topups')">💰 Lịch sử nạp tiền</button>
+      <div style="padding:20px;margin-top:auto">
+        <p style="font-size:0.75rem;color:#64748b" id="admin-name">admin</p>
+        <button class="btn btn-sm btn-danger" style="width:100%;margin-top:8px" onclick="adminLogout()">Đăng xuất</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- Dashboard -->
+      <div id="page-dashboard" class="page">
+        <h2 style="margin-bottom:20px">Tổng quan</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="label">Học sinh</div>
+            <div class="value" id="stat-students">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Sản phẩm</div>
+            <div class="value" id="stat-products">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Sắp hết hàng (≤10)</div>
+            <div class="value" style="color:#dc2626" id="stat-lowstock">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Doanh thu hôm nay</div>
+            <div class="value money" id="stat-revenue">0 đ</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Tổng số dư học sinh</div>
+            <div class="value money" id="stat-balance">0 đ</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Students -->
+      <div id="page-students" class="page hidden">
+        <div class="toolbar">
+          <h2>Quản lý học sinh</h2>
+          <button class="btn btn-primary" onclick="showAddStudentModal()">+ Thêm học sinh</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã HS</th>
+                  <th>Họ tên</th>
+                  <th>Lớp</th>
+                  <th>Số dư</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="students-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Products -->
+      <div id="page-products" class="page hidden">
+        <div class="toolbar">
+          <h2>Quản lý sản phẩm & tồn kho</h2>
+          <button class="btn btn-primary" onclick="showAddProductModal()">+ Thêm sản phẩm</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã vạch</th>
+                  <th>Tên sản phẩm</th>
+                  <th>Giá</th>
+                  <th>Tồn kho</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="products-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transactions -->
+      <div id="page-transactions" class="page hidden">
+        <h2 style="margin-bottom:16px">Lịch sử mua hàng</h2>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Thời gian</th>
+                  <th>Học sinh</th>
+                  <th>Sản phẩm</th>
+                  <th>Tổng tiền</th>
+                </tr>
+              </thead>
+              <tbody id="transactions-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Topups -->
+      <div id="page-topups" class="page hidden">
+        <h2 style="margin-bottom:16px">Lịch sử nạp tiền</h2>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Thời gian</th>
+                  <th>Học sinh</th>
+                  <th>Số tiền</th>
+                  <th>Ghi chú</th>
+                </tr>
+              </thead>
+              <tbody id="topups-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canteen Thông Minh - Kiosk</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/dist/face-api.js"></script>
+  <script defer src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
+  <script defer src="/js/utils.js"></script>
+  <script defer src="/js/kiosk.js"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🍽️ Canteen Thông Minh</h1>
+      <div class="subtitle">Đăng nhập bằng khuôn mặt · Quét mã vạch thanh toán</div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="step-indicator">
+      <div class="step active" id="step-1">1. Đăng nhập</div>
+      <div class="step" id="step-2">2. Mua hàng</div>
+      <div class="step" id="step-3">3. Hoàn tất</div>
+    </div>
+
+    <!-- Step 1: Face Login -->
+    <div id="step-login">
+      <div class="kiosk-grid">
+        <div class="card">
+          <h2>📷 Nhận diện khuôn mặt</h2>
+          <div class="video-container">
+            <video id="face-video" autoplay muted playsinline></video>
+            <canvas id="face-canvas"></canvas>
+          </div>
+          <div class="status-bar">
+            <div class="status-dot" id="face-status-dot"></div>
+            <span id="face-status-text">Đang khởi động camera...</span>
+          </div>
+        </div>
+        <div class="card">
+          <h2>ℹ️ Hướng dẫn</h2>
+          <div style="line-height:1.8;color:#475569">
+            <p><strong>Bước 1:</strong> Nhìn thẳng vào camera để hệ thống nhận diện khuôn mặt.</p>
+            <p style="margin-top:12px"><strong>Bước 2:</strong> Sau khi đăng nhập, quét mã vạch sản phẩm bằng camera.</p>
+            <p style="margin-top:12px"><strong>Bước 3:</strong> Kiểm tra giỏ hàng và nhấn "Thanh toán".</p>
+            <p style="margin-top:20px;padding:12px;background:#fef3c7;border-radius:8px;font-size:0.85rem">
+              💡 Số dư được nạp tại quầy Admin. Liên hệ thầy/cô nếu số dư không đủ.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Shopping -->
+    <div id="step-shop" class="hidden">
+      <div class="student-info" style="margin-bottom:20px">
+        <div class="name" id="student-name">—</div>
+        <div style="color:#64748b;margin-top:4px">Mã HS: <span id="student-code">—</span></div>
+        <div class="balance" id="student-balance">0 đ</div>
+      </div>
+
+      <div class="kiosk-grid">
+        <div class="card">
+          <h2>📦 Quét mã vạch EAN-13</h2>
+          <div class="video-container">
+            <video id="barcode-video" autoplay muted playsinline></video>
+            <div class="scan-overlay">
+              <div class="scan-frame"></div>
+            </div>
+          </div>
+          <div class="status-bar">
+            <div class="status-dot" id="barcode-status-dot"></div>
+            <span id="barcode-status-text">Đang khởi động...</span>
+          </div>
+          <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px">
+            <button class="btn btn-outline btn-sm" onclick="manualBarcode()">⌨️ Nhập mã thủ công</button>
+            <button class="btn btn-primary btn-sm" onclick="startBarcodeScan()">📷 Bật lại camera</button>
+          </div>
+          <p style="font-size:0.8rem;color:#64748b;margin-top:8px">
+            Giữ mã vạch thẳng, đủ sáng, cách camera 15–25cm
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>🛒 Giỏ hàng</h2>
+          <ul class="cart-items" id="cart-list"></ul>
+          <div class="cart-total">
+            <span>Tổng cộng</span>
+            <span id="cart-total">0 đ</span>
+          </div>
+          <div class="cart-actions">
+            <button class="btn btn-success" id="btn-pay" onclick="checkout()" disabled>💳 Thanh toán</button>
+            <button class="btn btn-outline" onclick="resetKiosk()">🔄 Đăng xuất</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Done -->
+    <div id="step-done" class="hidden">
+      <div class="card" style="text-align:center;padding:60px 24px">
+        <div style="font-size:4rem;margin-bottom:16px">✅</div>
+        <h2 style="justify-content:center;font-size:1.5rem" id="done-message">Thanh toán thành công!</h2>
+        <p style="color:#64748b;margin-top:12px;font-size:1.1rem" id="done-balance"></p>
+        <button class="btn btn-primary" style="margin-top:24px" onclick="resetKiosk()">Tiếp tục mua hàng</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
